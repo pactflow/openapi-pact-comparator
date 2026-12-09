@@ -137,6 +137,23 @@ describe("amqp", () => {
     });
   });
 
+  it.each(["/queues/q", "/exchanges/events", "/exchanges/events/a.b"])(
+    "says there is no AMQP binding for %s",
+    (destination) => {
+      expect(amqp.check(destination, { address: "a.b" })).toEqual({
+        status: "unvalidatable",
+        reason: "the channel has no AMQP binding to compare with",
+        spec: { location: ".bindings.amqp", value: undefined },
+      });
+    },
+  );
+
+  it("matches an empty routing-key word against `*` on a topic exchange", () => {
+    expect(
+      amqp.check("/exchanges/events/orders.", topicChannel("orders.*")).status,
+    ).toBe("match");
+  });
+
   it("does not compare a queue destination with a routing-key binding", () => {
     const channel = {
       address: "a.b",

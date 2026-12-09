@@ -91,6 +91,13 @@ export const amqp: DestinationProtocol = {
       };
     }
     const binding = channel.bindings?.amqp;
+    if (!binding) {
+      return {
+        status: "unvalidatable",
+        reason: "the channel has no AMQP binding to compare with",
+        spec: { location: ".bindings.amqp", value: undefined },
+      };
+    }
     // `is` defaults to `routingKey`; `exchange` applies to routing-key
     // channels and `queue` to queue channels.
     const is = binding?.is ?? "routingKey";

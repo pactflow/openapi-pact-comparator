@@ -9,6 +9,10 @@ const RULES: TokenRules = {
   many: { token: ">", min: 1, lastOnly: true },
 };
 
+// nats-server accepts empty tokens (`foo.`, `a..b`) unless the client connects
+// with `pedantic: true`, so a wildcard matching one is reported, not failed.
+const STRICT_RULES: TokenRules = { ...RULES, nonEmptyWildcards: true };
+
 export const nats: DestinationProtocol = {
   protocols: ["nats"],
   check(destination, channel) {
@@ -16,13 +20,22 @@ export const nats: DestinationProtocol = {
     if (typeof address !== "string") {
       return { status: "skip" };
     }
-    return matchesTokens(address, destination, RULES)
-      ? { status: "match" }
-      : {
-          status: "mismatch",
-          against: "the channel address",
-          expected: address,
-          spec: { location: ".address", value: address },
-        };
+    if (matchesTokens(address, destination, STRICT_RULES)) {
+      return { status: "match" };
+    }
+    if (matchesTokens(address, destination, RULES)) {
+      return {
+        status: "unvalidatable",
+        reason:
+          "an address wildcard matched an empty token; NATS accepts this by default but rejects it when the client connects with `pedantic: true`",
+        spec: { location: ".address", value: address },
+      };
+    }
+    return {
+      status: "mismatch",
+      against: "the channel address",
+      expected: address,
+      spec: { location: ".address", value: address },
+    };
   },
 };

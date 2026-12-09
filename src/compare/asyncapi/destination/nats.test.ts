@@ -55,6 +55,29 @@ describe("nats", () => {
     expect(nats.check(destination, { address }).status).toBe(status);
   });
 
+  it.each([
+    ["foo.*", "foo.", "unvalidatable"],
+    ["a.*.b", "a..b", "unvalidatable"],
+    ["foo.>", "foo.", "unvalidatable"],
+    ["foo.>", "foo.a.", "unvalidatable"],
+    ["foo.{id}", "foo.", "mismatch"],
+    ["foo.*", "other.", "mismatch"],
+    ["foo.", "foo.", "match"],
+    ["foo.*", "foo.bar", "match"],
+    ["foo.>", "foo.a.b", "match"],
+  ])("empty token: %s vs %s -> %s", (address, destination, status) => {
+    expect(nats.check(destination, { address }).status).toBe(status);
+  });
+
+  it("explains the empty-token warning", () => {
+    expect(nats.check("foo.", { address: "foo.*" })).toEqual({
+      status: "unvalidatable",
+      reason:
+        "an address wildcard matched an empty token; NATS accepts this by default but rejects it when the client connects with `pedantic: true`",
+      spec: { location: ".address", value: "foo.*" },
+    });
+  });
+
   it("reports the address it compared with", () => {
     expect(nats.check("a.c", { address: "a.b" })).toEqual({
       status: "mismatch",

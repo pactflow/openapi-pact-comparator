@@ -17,6 +17,8 @@ export interface TokenRules {
   one?: string;
   // Matches at least `min` tokens, e.g. NATS `>` (last only) or AMQP `#`.
   many?: { token: string; min: 0 | 1; lastOnly: boolean };
+  // A wildcard may not consume an empty token (e.g. `foo.*` vs `foo.`).
+  nonEmptyWildcards?: boolean;
 }
 
 // matches[p][v]: pattern tokens from p match value tokens from v. Filled from
@@ -26,7 +28,7 @@ const matchTokens = (
   value: string[],
   rules: TokenRules,
 ): boolean => {
-  const { many, one } = rules;
+  const { many, one, nonEmptyWildcards } = rules;
   const excluded = escapeRegExp(rules.separator);
   const matches = Array.from({ length: pattern.length + 1 }, () =>
     new Array<boolean>(value.length + 1).fill(false),
@@ -38,9 +40,15 @@ const matchTokens = (
     if (many && head === many.token && (!many.lastOnly || isLast)) {
       // Matches zero or more tokens from v when `matches[p + 1][w]` holds for
       // some w >= v + min.
+      // With `nonEmptyWildcards`, the run of consumed tokens stops at the first
+      // empty one, so the window of reachable w restarts there.
       let anyFrom = false;
       for (let v = value.length; v >= 0; v--) {
-        if (v + many.min <= value.length) {
+        const empty = nonEmptyWildcards && value[v] === "";
+        if (empty) {
+          anyFrom = false;
+        }
+        if (v + many.min <= value.length && (!empty || many.min === 0)) {
           anyFrom ||= matches[p + 1][v + many.min];
         }
         matches[p][v] = anyFrom;
@@ -49,8 +57,10 @@ const matchTokens = (
     }
     const segment = head === one ? undefined : segmentPattern(head, excluded);
     for (let v = value.length - 1; v >= 0; v--) {
-      matches[p][v] =
-        matches[p + 1][v + 1] && (!segment || segment.test(value[v]));
+      const tokenMatches = segment
+        ? segment.test(value[v])
+        : !nonEmptyWildcards || value[v] !== "";
+      matches[p][v] = matches[p + 1][v + 1] && tokenMatches;
     }
   }
   return matches[0][0];

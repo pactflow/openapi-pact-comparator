@@ -322,11 +322,13 @@ export const channelProtocols = (
   doc: AsyncAPIDocument,
   channel: Channel,
 ): string[] => {
-  const servers = Array.isArray(channel.servers)
-    ? channel.servers
-        .filter(isRef)
-        .map((ref) => dereferenceDoc(ref, doc) as Server | undefined)
-    : Object.values(doc.servers ?? {});
+  // An empty `servers` means the channel is on all of the document's servers.
+  const servers =
+    Array.isArray(channel.servers) && channel.servers.length > 0
+      ? channel.servers
+          .filter(isRef)
+          .map((ref) => dereferenceDoc(ref, doc) as Server | undefined)
+      : Object.values(doc.servers ?? {});
   return servers
     .map((server) => server?.protocol)
     .filter((protocol): protocol is string => typeof protocol === "string")

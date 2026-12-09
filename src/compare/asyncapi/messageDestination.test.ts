@@ -44,6 +44,14 @@ describe("compareMessageDestination", () => {
     expect(run(doc("nats"), { destination: "test.events" })).toEqual([]);
   });
 
+  it("treats an empty channel `servers` like an omitted one", () => {
+    const document = doc("nats");
+    document.channels = {
+      events: { address: "test.*", servers: [] },
+    };
+    expect(run(document, { destination: "test.events" })).toEqual([]);
+  });
+
   it("reports a destination that does not match the address", () => {
     expect(run(doc("nats"), { destination: "test.events.wrong" })).toEqual([
       {

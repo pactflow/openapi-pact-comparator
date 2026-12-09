@@ -134,8 +134,10 @@ default and rejects them when the client connects with `pedantic: true`), or an
 address with wildcards for an unknown protocol) is reported with
 `message.destination.unvalidatable`, a warning.
 
-A channel without an `address` is not compared, because AsyncAPI allows channels
-whose address is not known.
+A channel without an `address` is not compared where the check needs one (NATS
+and other protocols, a Kafka channel with no `bindings.kafka.topic`, an AMQP
+routing key), because AsyncAPI allows channels whose address is not known. Kafka
+topics and AMQP queue and exchange names are still compared.
 
 ## Quirks mode
 

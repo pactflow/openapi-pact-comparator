@@ -127,9 +127,15 @@ channel is on (the servers it lists, or all servers in the document):
 
 A destination that cannot be compared (an AMQP destination that is not a
 RabbitMQ address, a queue destination for a channel whose AMQP binding is not
-`is: queue` or an exchange destination for one that is, a binding without the
-name to compare, or an address with wildcards for an unknown protocol) is
-reported with `message.destination.unvalidatable`, a warning.
+`is: queue` or an exchange destination for one that is, a destination for a
+channel with no AMQP binding, a binding without the name to compare, a NATS
+address wildcard that matched an empty token (NATS accepts empty tokens by
+default and rejects them when the client connects with `pedantic: true`), or an
+address with wildcards for an unknown protocol) is reported with
+`message.destination.unvalidatable`, a warning.
+
+A channel without an `address` is not compared, because AsyncAPI allows channels
+whose address is not known.
 
 ## Quirks mode
 

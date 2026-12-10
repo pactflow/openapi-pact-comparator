@@ -1,0 +1,38 @@
+[
+  {
+    "code": "message.destination.unvalidatable",
+    "message": "Message destination was not compared: an address wildcard matched an empty token; NATS accepts this by default but rejects it when the client connects with `pedantic: true`",
+    "mockDetails": {
+      "interactionDescription": "an event on a subject with an empty token",
+      "interactionState": "[none]",
+      "location": "[root].interactions[0].metadata.destination",
+      "value": "orders."
+    },
+    "specDetails": {
+      "location": "[root].channels.events.address",
+      "value": "orders.*"
+    },
+    "type": "warning"
+  },
+  {
+    "code": "message.matched",
+    "message": "Matched message at [root].channels.events.messages.Event",
+    "specDetails": {
+      "location": "[root].channels.events.messages.Event",
+      "value": {
+        "payload": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      }
+    },
+    "type": "info"
+  }
+]

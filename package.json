@@ -22,7 +22,7 @@
     "build:watch": "rollup --config --watch",
     "changeset:add": "changeset add",
     "changeset:publish": "changeset publish",
-    "changeset:version": "changeset version",
+    "changeset:version": "changeset version && npm install --package-lock-only --ignore-scripts",
     "knip": "knip",
     "lint": "eslint --max-warnings=0",
     "lint:fix": "eslint --fix",

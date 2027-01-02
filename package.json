@@ -64,7 +64,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "ajv": "8.21.0",
     "ajv-formats": "3.0.1",
-    "avsc": "5.7.9",
+    "avsc": "5.7.10",
     "commander": "15.1.0",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
